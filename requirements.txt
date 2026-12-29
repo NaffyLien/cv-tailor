@@ -1,4 +1,6 @@
-numpy
 pandas
-scikit-learn 
+scikit-learn
 mlflow
+joblib
+fastapi
+uvicorn

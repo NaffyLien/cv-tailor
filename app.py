@@ -1,5 +1,8 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, r2_score
+import joblib
 
 pf = pd.read_csv("Sleep_health_and_lifestyle_dataset.csv")
 
@@ -21,8 +24,20 @@ pf = pd.get_dummies(pf, columns=["Gender", "Occupation", "BMI Category"], drop_f
 label = pf["Stress Level"]
 feats = pf.drop("Stress Level", axis=1)
 
-l_train, l_test, f_train, f_test = train_test_split(label, feats, test_size=0.2, random_state=40)
+l_train, l_test, f_train, f_test = train_test_split(feats, label, test_size=0.2, random_state=42)
 
-print("Forme de L_train", l_train.shape)
-print("Forme de L_Teste", l_test.shape)
-print("Collone utilisee", list(feats))
+# 5.Creer le model
+model = RandomForestRegressor(n_estimators=100, random_state=42)
+
+model.fit(l_train, f_train)
+
+prediction = model.predict(l_test)
+
+# Performance
+mae = mean_absolute_error(f_test, prediction)
+r2s = r2_score(f_test, prediction)
+print(f"Erreur moyenne absolue (MAE) : {mae:.2f}")
+print(f"Score R² : {r2s:.2f}")
+
+joblib.dump(model, "Model.pkl")
+print("Modèle sauvegardé dans Model.pkl ")
